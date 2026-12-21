@@ -8,17 +8,47 @@ Purpose:
 Loading Strategy:
     Full Load (TRUNCATE TABLE + BULK INSERT)
 
+    Each selected source table is cleared and reloaded from its CSV file.
+
 Features:
-    - Loads 6 source CSV files (3 CRM and 3 ERP).
+    - Loads six source CSV files (3 CRM and 3 ERP).
+    - Supports independent CRM and ERP loading.
     - Tracks execution time for each table.
-    - Tracks total Bronze layer loading time.
-    - Displays progress using PRINT statements.
+    - Tracks total Bronze layer execution time.
+    - Displays loading progress using PRINT statements.
     - Handles errors using TRY...CATCH.
 
+Parameters:
+    @LoadCRM BIT = 1
+        1 = Load the three CRM tables.
+        0 = Skip CRM loading.
+
+    @LoadERP BIT = 1
+        1 = Load the three ERP tables.
+        0 = Skip ERP loading.
+
+Usage Examples:
+
+    -- Example 1: Load all six Bronze tables (default)
+    EXEC bronze.load_bronze;
+
+    -- Example 2: Load only CRM tables
+    EXEC bronze.load_bronze
+        @LoadCRM = 1,
+        @LoadERP = 0;
+
+    -- Example 3: Load only ERP tables
+    EXEC bronze.load_bronze
+        @LoadCRM = 0,
+        @LoadERP = 1;
+
 WARNING:
-    This procedure deletes existing data before reloading.
+    This procedure deletes existing data from selected Bronze
+    tables before reloading them.
+
     If an import fails, one or more tables may remain empty.
-    Ensure the source files and paths are correct.
+
+    Ensure the source CSV files and file paths are correct.
 ===============================================================================
 */
 
